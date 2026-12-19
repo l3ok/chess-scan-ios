@@ -68,6 +68,16 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         BUNDLE_LOADER: "$(TEST_HOST)"
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ChessScan.app/ChessScan"
+  ChessScanUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ChessScanUITests]
+    dependencies:
+      - target: ChessScan
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: ChessScan
 schemes:
   ChessScan:
     build:
@@ -76,4 +86,4 @@ schemes:
       config: Release
     test:
       config: Debug
-      targets: [ChessScanTests]
+      targets: [ChessScanTests, ChessScanUITests]

@@ -29,5 +29,15 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test -project ChessScan.xcodeproj -scheme ChessScan \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -destination 'platform=iOS Simulator,name=iPhone 16' -resultBundlePath "$RUNNER_TEMP/result.xcresult" \
             CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="" | tail -80
+      - name: Export screenshots
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/result.xcresult" --output-path "$RUNNER_TEMP/shots" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/shots
