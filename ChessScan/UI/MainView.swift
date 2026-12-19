@@ -71,7 +71,8 @@ struct MainView: View {
                             Chip(label: "Black", selected: !pos.whiteToMove) { c.setSideToMove(false) }
                             Spacer()
                             Button("Flip") { c.flipBoard() }.font(.subheadline)
-                            Button("Undo") { c.undo() }.font(.subheadline).disabled(state.game.moves.isEmpty)
+                            Button("◀ Back") { c.undo() }.font(.subheadline).disabled(state.game.moves.isEmpty)
+                            Button("▶") { c.redo() }.font(.subheadline).disabled(!state.canForward)
                         }
                     }
                     if free { BestMoves(state: state, c: c) }

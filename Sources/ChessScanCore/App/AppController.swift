@@ -196,8 +196,20 @@ public final class AppController: TrainHost {
         if state.learn != nil { learnMove(m); return }
         if state.online != nil { onlineMove(m); return }
         if let t = state.train { if case .drill = t {} else { trainer.onMove(m); return } }
-        update { $0.game = $0.game.play(m); $0.selected = nil; $0.targets = []; $0.promotion = nil }
+        update {
+            let g = $0.game.play(m)
+            let keep = $0.canForward && $0.forward[0] == m
+            $0.game = g; $0.selected = nil; $0.targets = []; $0.promotion = nil
+            $0.forward = keep ? Array($0.forward.dropFirst()) : []; $0.forwardFen = g.position.toFen()
+        }
         refreshAnalysis()
+    }
+
+    /// Plays again the move taken back with `undo` (free analysis only).
+    public func redo() {
+        let s = state
+        guard s.canForward, s.learn == nil, s.online == nil, s.train == nil else { return }
+        playMove(s.forward[0])
     }
 
     /// Plays the engine suggestion with the given 1-based rank (from the current analysis).
@@ -213,7 +225,8 @@ public final class AppController: TrainHost {
         if s.learn != nil || s.online != nil || s.train != nil || s.game.moves.isEmpty { return }
         var g = s.game.undo()
         if let vs = s.vsEngine, !g.moves.isEmpty, g.position.whiteToMove != vs.userWhite { g = g.undo() }
-        update { $0.game = g; $0.selected = nil; $0.targets = []; $0.promotion = nil }
+        let back: [Move] = s.vsEngine == nil ? [s.game.moves.last!.move] + (s.canForward ? s.forward : []) : []
+        update { $0.game = g; $0.selected = nil; $0.targets = []; $0.promotion = nil; $0.forward = back; $0.forwardFen = g.position.toFen() }
         refreshAnalysis()
     }
 

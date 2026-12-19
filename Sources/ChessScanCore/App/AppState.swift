@@ -206,9 +206,13 @@ public struct UiState {
     public var online: OnlineUi? = nil
     /// Puzzle, drill, quiz or opening-card session, if one is running.
     public var train: TrainRun? = nil
+    /// Moves taken back with Back, next one first; valid only while the board is at `forwardFen`.
+    public var forward: [Move] = []
+    public var forwardFen = ""
     public init() {}
 
     public var position: Position { game.position }
+    public var canForward: Bool { !forward.isEmpty && vsEngine == nil && forwardFen == position.toFen() }
     public var engineToMove: Bool { vsEngine != nil && position.whiteToMove != vsEngine!.userWhite }
 
     public var puzzle: PuzzleRun? { get { if case .puzzle(let r)? = train { return r }; return nil } set { if let n = newValue { train = .puzzle(n) } } }

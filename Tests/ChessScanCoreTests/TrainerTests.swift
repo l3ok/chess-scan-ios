@@ -322,4 +322,16 @@ final class TrainerTests: XCTestCase {
         c.editorTap(sq("e5")); XCTAssertEqual(c.state.editor!.moveFrom, -1)
         c.editorTap(sq("a1")); c.editorTap(sq("a1")); XCTAssertEqual(c.state.editor!.moveFrom, -1)
     }
+
+    func testBackAndForwardAndBothSidesCanMove() {
+        for u in ["e2e4", "e7e5", "g1f3"] { c.playMove(ui.position.parseUci(u)!) }
+        c.undo(); c.undo()
+        XCTAssertEqual(ui.game.moves.count, 1); XCTAssertTrue(ui.canForward)
+        c.redo(); XCTAssertEqual(ui.game.moves.last!.san, "e5")
+        c.undo(); c.playMove(ui.position.parseUci("c7c5")!)
+        XCTAssertFalse(ui.canForward)
+        for _ in 0..<4 { c.undo() }
+        XCTAssertEqual(ui.game.moves.count, 0)
+        c.redo(); c.redo(); XCTAssertEqual(ui.game.moveText(), "1. e4 c5")
+    }
 }
