@@ -25,11 +25,19 @@ jobs:
         run: swift test
       - name: Generate project
         run: xcodegen generate
+      - name: Simulator
+        run: |
+          xcrun simctl list runtimes
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x.get('isAvailable') and x['identifier'].startswith('com.apple.CoreSimulator.SimRuntime.iOS')]; print(r[-1]['identifier'])")
+          TYPE=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; t=[x for x in json.load(sys.stdin)['devicetypes'] if 'iPhone' in x['name']]; print(t[-1]['identifier'])")
+          UDID=$(xcrun simctl create ci-iphone "$TYPE" "$RUNTIME")
+          xcrun simctl boot "$UDID"
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
       - name: Build the app for the simulator and run its tests
         run: |
           set -o pipefail
           xcodebuild test -project ChessScan.xcodeproj -scheme ChessScan \
-            -destination 'platform=iOS Simulator,name=iPhone 16' -resultBundlePath "$RUNNER_TEMP/result.xcresult" \
+            -destination "id=$SIM_UDID" -resultBundlePath "$RUNNER_TEMP/result.xcresult" \
             CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="" | tail -80
       - name: Export screenshots
         if: always()
