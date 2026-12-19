@@ -117,8 +117,8 @@ struct ActionButton: View {
         Button(action: action) {
             Text(title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
                 .padding(.horizontal, 14).padding(.vertical, 9).frame(minWidth: 44)
-                .background(prominent ? theme.primary : theme.surfaceVariant)
-                .foregroundColor(prominent ? theme.onPrimary : theme.onSurface)
+                .background(prominent ? theme.primary : theme.primary.opacity(0.14))
+                .foregroundColor(prominent ? theme.onPrimary : theme.primary)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .opacity(enabled ? 1 : 0.4)
         }.buttonStyle(.plain)

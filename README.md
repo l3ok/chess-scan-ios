@@ -50,9 +50,16 @@ Checks that need no Mac or phone:
 
 ## What has and has not been verified
 
-Verified on Linux with Swift 6.0: the whole core (63 tests, real Stockfish through the UCI client, network parity with PyTorch) and the
-C++ bridge (UCI handshake, search, stop, restart). **Not yet verified on Apple platforms**: compiling the SwiftUI layer, the Xcode
-project, the Stockfish build for arm64, the camera/photo flow, the online WebSocket client (`URLSessionWebSocketTask`) and everything on a real device.
-Expect to fix a few compile errors on the first Mac build.
+GitHub Actions (`.github/workflows/ci.yml`) builds and tests every push on a Linux and a macOS runner:
+
+* **Core on Linux and macOS** – 63 `swift test` tests: perft, SAN/FEN, UCI client, the trainer and controller, and the same cross-checks
+  as Android (network scores equal PyTorch's, crops equal the Python training pipeline's). With a Stockfish binary, real-engine tests too.
+* **The app on an iOS 18 simulator (Xcode 16)** – the SwiftUI app and the C++ Stockfish build for arm64 compile; in-app tests start the
+  in-process Stockfish with its network from the app bundle and have it solve a mate in one; a UI test walks through every screen
+  (main, Train menu, puzzle, drill, quiz, cards, Learn, Online, New game, Settings, Editor, Scan) and the run uploads the screenshots as an artifact.
+
+**Not verified**: a real iPhone (camera, performance of the recogniser and engine, battery), photo recognition on a live camera image,
+and the online WebSocket client against the real server (only the message parsing is tested). Signing and installing on your own device
+is a manual step (see Build).
 
 Licence: GPLv3 (`LICENSE`) because it contains Stockfish. Credits are in `NOTICE.md`.
