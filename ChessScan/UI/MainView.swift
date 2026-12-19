@@ -25,7 +25,11 @@ func trainArrowMove(_ t: TrainRun?) -> Move? {
 struct MainView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.chessTheme) private var theme
-    @State private var showNewGame = false, showSettings = false, showLearn = false, showOnline = false, showTrain = false
+    @State private var showNewGame = false
+    @State private var showSettings = false
+    @State private var showLearn = false
+    @State private var showOnline = false
+    @State private var showTrain = false
     @State private var toast: String?
 
     var body: some View {
