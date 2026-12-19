@@ -1,0 +1,10 @@
+.build/
+.swiftpm/
+*.xcodeproj
+xcuserdata/
+DerivedData/
+Package.resolved
+# fetched by scripts/fetch-stockfish.sh
+ChessScan/Resources/*.nnue
+ChessScan/Info.plist
+env.sh

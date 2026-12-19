@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  core-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: swift-actions/setup-swift@v2
+        with: { swift-version: "6.0" }
+      - run: swift test
+
+  app-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: brew install xcodegen
+      - name: Stockfish network
+        run: scripts/fetch-stockfish.sh
+      - name: Swift package tests
+        run: swift test
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build the app for the simulator and run its tests
+        run: |
+          set -o pipefail
+          xcodebuild test -project ChessScan.xcodeproj -scheme ChessScan \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="" | tail -80

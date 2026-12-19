@@ -1,0 +1,79 @@
+# Generates ChessScan.xcodeproj:  brew install xcodegen && xcodegen generate
+name: ChessScan
+options:
+  bundleIdPrefix: za.chessscan
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+packages:
+  ChessScanCore:
+    path: .
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Set your own team in Xcode (Signing & Capabilities) or here, e.g. DEVELOPMENT_TEAM: ABCDE12345
+    DEVELOPMENT_TEAM: ""
+targets:
+  ChessScan:
+    type: application
+    platform: iOS
+    sources:
+      - path: ChessScan
+        excludes:
+          - "Resources/*.md"
+      - path: ThirdParty/Stockfish/src
+        excludes:
+          - main.cpp          # included by sf_bridge.cpp, where its main() is renamed
+          - Makefile
+          - incbin/**
+          - "**/*.md"
+    dependencies:
+      - package: ChessScanCore
+    info:
+      path: ChessScan/Info.plist
+      properties:
+        CFBundleDisplayName: Chess Scan
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSCameraUsageDescription: Chess Scan uses the camera to photograph a chessboard so it can read the position. Photos stay on this device.
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: za.chessscan.join
+            CFBundleURLSchemes: [chessscan]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: za.chessscan
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_OBJC_BRIDGING_HEADER: ChessScan/Engine/ChessScan-Bridging-Header.h
+        HEADER_SEARCH_PATHS: "$(SRCROOT)/ThirdParty/Stockfish/src $(SRCROOT)/ChessScan/Engine"
+        CLANG_CXX_LANGUAGE_STANDARD: gnu++20
+        CLANG_CXX_LIBRARY: libc++
+        # Stockfish is far too slow unoptimised, even in Debug builds.
+        GCC_OPTIMIZATION_LEVEL: "3"
+        GCC_PREPROCESSOR_DEFINITIONS: "NDEBUG=1 NNUE_EMBEDDING_OFF=1 SF_NO_SHM=1 IS_64BIT=1 USE_POPCNT=1 $(inherited)"
+        "OTHER_CPLUSPLUSFLAGS[arch=arm64]": "$(inherited) -DUSE_NEON=8"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+  ChessScanTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [ChessScanTests]
+    dependencies:
+      - target: ChessScan
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ChessScan.app/ChessScan"
+schemes:
+  ChessScan:
+    build:
+      targets: { ChessScan: all }
+    run:
+      config: Release
+    test:
+      config: Debug
+      targets: [ChessScanTests]
