@@ -26,7 +26,11 @@ final class ScreenshotTests: XCTestCase {
     }
 
     func testTour() {
-        sleep(5)
+        sleep(2)
+        shot("00-whats-new")
+        let gotIt = app.buttons["Got it"].firstMatch
+        if gotIt.waitForExistence(timeout: 5) { gotIt.tap() }
+        sleep(4)
         shot("01-main")
 
         tapButton("Train"); sleep(1); shot("02-train-menu")
