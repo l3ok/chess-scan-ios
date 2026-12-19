@@ -21,11 +21,11 @@ struct EditorView: View {
                 if e.fromPhoto {
                     Text("Check this against your board before analysing. Recognition from a photo is best-effort" +
                          (e.suspect.isEmpty ? "" : " — yellow squares are the ones it was least sure about") +
-                         ". Pick a piece below, then tap a square to place it (tap it again to remove).")
+                         ". Tap a piece, then another square, to move it; or pick a piece below and tap a square to place it (tap it again to remove).")
                         .font(.footnote).padding(10).frame(maxWidth: .infinity, alignment: .leading)
                         .background(theme.secondaryContainer).clipShape(RoundedRectangle(cornerRadius: 8))
                 }
-                BoardView(board: e.board, flipped: e.flipped, suspect: e.suspect, onTap: { c.editorTap($0) })
+                BoardView(board: e.board, flipped: e.flipped, selected: e.moveFrom >= 0 ? e.moveFrom : nil, suspect: e.suspect, onTap: { c.editorTap($0) })
                 ForEach([true, false], id: \.self) { white in
                     HStack {
                         ForEach([KING, QUEEN, ROOK, BISHOP, KNIGHT, PAWN], id: \.self) { t in

@@ -312,4 +312,14 @@ final class TrainerTests: XCTestCase {
         XCTAssertNil(ui.train); XCTAssertNotNil(ui.learn)
         c.trainer.startCards(.name); XCTAssertNil(ui.learn); XCTAssertNotNil(ui.train)
     }
+
+    func testEditorMovesAPlacedPieceWithoutATool() {
+        c.openEditor()
+        c.editorTap(sq("e2")); XCTAssertEqual(c.state.editor!.moveFrom, sq("e2"))
+        c.editorTap(sq("e4"))
+        let e = c.state.editor!
+        XCTAssertEqual(e.board[sq("e2")], EMPTY); XCTAssertEqual(e.board[sq("e4")], makePiece(PAWN, true)); XCTAssertEqual(e.moveFrom, -1)
+        c.editorTap(sq("e5")); XCTAssertEqual(c.state.editor!.moveFrom, -1)
+        c.editorTap(sq("a1")); c.editorTap(sq("a1")); XCTAssertEqual(c.state.editor!.moveFrom, -1)
+    }
 }

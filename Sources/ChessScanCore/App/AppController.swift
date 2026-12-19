@@ -623,11 +623,19 @@ public final class AppController: TrainHost {
         update { $0.editor = self.validated(e) }
     }
 
-    public func editorSelectTool(_ tool: Int) { editor { $0.tool = $0.tool == tool ? -1 : tool } }
+    public func editorSelectTool(_ tool: Int) { editor { $0.tool = $0.tool == tool ? -1 : tool; $0.moveFrom = -1 } }
     public func editorTap(_ sq: Int) { editor { e in
-        if e.tool < 0 { return }
-        e.board[sq] = e.board[sq] == e.tool ? EMPTY : e.tool
-        e.suspect.remove(sq)
+        if e.tool >= 0 {
+            e.board[sq] = e.board[sq] == e.tool ? EMPTY : e.tool
+            e.suspect.remove(sq); e.moveFrom = -1
+        } else if e.moveFrom < 0 {
+            if e.board[sq] != EMPTY { e.moveFrom = sq }
+        } else if sq == e.moveFrom {
+            e.moveFrom = -1
+        } else {
+            e.board[sq] = e.board[e.moveFrom]; e.board[e.moveFrom] = EMPTY
+            e.suspect.remove(sq); e.suspect.remove(e.moveFrom); e.moveFrom = -1
+        }
     } }
     public func editorSetTurn(_ white: Bool) { editor { $0.whiteToMove = white; $0.epFile = -1 } }
     public func editorToggleCastle(_ bit: Int) { editor { $0.castling ^= bit } }

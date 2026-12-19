@@ -169,6 +169,8 @@ public struct EditorState {
     public var fromPhoto = false
     /// Squares the recogniser was unsure about (highlighted for checking).
     public var suspect: Set<Int> = []
+    /// With no tool chosen: the square of the piece picked up, to be moved with the next tap (-1 = none).
+    public var moveFrom = -1
     public init(board: [Int], whiteToMove: Bool, castling: Int, epFile: Int, flipped: Bool = false, fromPhoto: Bool = false, suspect: Set<Int> = []) {
         self.board = board; self.whiteToMove = whiteToMove; self.castling = castling; self.epFile = epFile
         self.flipped = flipped; self.fromPhoto = fromPhoto; self.suspect = suspect
