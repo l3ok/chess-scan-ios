@@ -28,8 +28,8 @@ jobs:
       - name: Simulator
         run: |
           xcrun simctl list runtimes
-          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x.get('isAvailable') and x['identifier'].startswith('com.apple.CoreSimulator.SimRuntime.iOS')]; print(r[-1]['identifier'])")
-          TYPE=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; t=[x for x in json.load(sys.stdin)['devicetypes'] if 'iPhone' in x['name']]; print(t[-1]['identifier'])")
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x.get('isAvailable') and x['identifier'].startswith('com.apple.CoreSimulator.SimRuntime.iOS-18')]; print(r[-1]['identifier'])")
+          TYPE=com.apple.CoreSimulator.SimDeviceType.iPhone-16
           UDID=$(xcrun simctl create ci-iphone "$TYPE" "$RUNTIME")
           xcrun simctl boot "$UDID"
           echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
