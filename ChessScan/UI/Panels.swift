@@ -117,12 +117,18 @@ struct OnlinePanel: View {
             case .playing:
                 let myTurn = state.position.whiteToMove == o.youWhite
                 Text(!o.connected ? "Reconnecting…" : (myTurn ? "Your move" : "Opponent's move")).font(.headline)
-                SmallText("You play \(sideName(o.youWhite)) · game \(o.code ?? ""). Engine help is off in online games.", secondary: false)
+                SmallText("You play \(sideName(o.youWhite)) · game \(o.code ?? ""). Engine help is off unless your opponent gifts you a hint.", secondary: false)
                 if o.drawOfferedByYou == false {
                     Text("Your opponent offers a draw.").font(.subheadline.weight(.semibold))
                     HStack { ActionButton("Accept") { c.onlineAcceptDraw() }; ActionButton("Decline", prominent: false) { c.onlineDeclineDraw() } }
                 } else if o.drawOfferedByYou == true {
                     Text("Draw offered — waiting for an answer.").font(.subheadline)
+                }
+                if o.hintsOpponentHas > 0 { SmallText("Your opponent holds \(o.hintsOpponentHas) hint\(o.hintsOpponentHas == 1 ? "" : "s") from you.", secondary: false) }
+                if o.hintsHave > 0 { Text("Your opponent gave you \(o.hintsHave) hint\(o.hintsHave == 1 ? "" : "s"). Use one on your own turn.").font(.subheadline.weight(.semibold)) }
+                HStack {
+                    if o.hintsHave > 0 { ActionButton(o.hintBusy ? "Thinking…" : "Use hint (\(o.hintsHave))") { c.onlineUseHint() }.disabled(!myTurn || o.hintBusy) }
+                    ActionButton("Gift a hint (\(o.giftsLeft) left)", prominent: false) { c.onlineGiftHint() }.disabled(o.giftsLeft <= 0)
                 }
                 HStack {
                     ActionButton("Resign", prominent: false) { confirmResign = true }

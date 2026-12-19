@@ -36,6 +36,8 @@ public struct ServerState: Equatable {
     public let drawOfferedByWhite: Bool?
     public let result: GameResult?
     public let opponentConnected: Bool
+    /// Engine hints: how many you hold (gifted by the opponent), how many the opponent holds, how many more you may give.
+    public let hintsHave: Int, hintsOpponentHas: Int, giftsLeft: Int
 }
 
 public enum ServerMessage {
@@ -43,6 +45,8 @@ public enum ServerMessage {
     case error(String)
     case matched(Seat)
     case noMatch
+    /// The server accepted a request to spend a gifted hint: look at the position with your own engine now.
+    case hintOk
 }
 
 public enum ServerProtocol {
@@ -62,15 +66,18 @@ public enum ServerProtocol {
                 let win: Bool? = (r["winner"] as? String) == "w" ? true : ((r["winner"] as? String) == "b" ? false : nil)
                 result = GameResult(winnerWhite: win, reason: reason)
             }
+            let hints = o["hints"] as? [String: Any]
             let draw: Bool? = (o["drawOffer"] as? String) == "w" ? true : ((o["drawOffer"] as? String) == "b" ? false : nil)
             return .state(ServerState(code: code, white: you == "w", status: status, moves: moves, clock: clock, remainingWhiteMs: w, remainingBlackMs: b,
                                       turnSinceMs: since, serverNowMs: now, drawOfferedByWhite: draw, result: result,
-                                      opponentConnected: (o["opponentConnected"] as? Bool) ?? false))
+                                      opponentConnected: (o["opponentConnected"] as? Bool) ?? false,
+                                      hintsHave: int(hints?["have"]) ?? 0, hintsOpponentHas: int(hints?["opponentHas"]) ?? 0, giftsLeft: int(hints?["canGive"]) ?? 0))
         case "error": return .error((o["msg"] as? String) ?? "Error")
         case "matched":
             guard let code = o["code"] as? String, let secret = o["secret"] as? String, let color = o["color"] as? String else { return nil }
             return .matched(Seat(code: code, secret: secret, white: color == "w", clockKey: (o["clock"] as? String) ?? "none"))
         case "nomatch": return .noMatch
+        case "hintok": return .hintOk
         default: return nil
         }
     }

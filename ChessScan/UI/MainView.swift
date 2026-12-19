@@ -141,7 +141,7 @@ struct MainView: View {
 
     private func arrows(_ state: UiState) -> [BoardArrow] {
         let green = AppTheme.lineColors[0]
-        if let m = trainArrowMove(state.train) { return [BoardArrow(from: m.from, to: m.to, color: green, label: "")] }
+        if let m = trainArrowMove(state.train) ?? state.online?.hint { return [BoardArrow(from: m.from, to: m.to, color: green, label: "")] }
         if let m = state.learn?.hint { return [BoardArrow(from: m.from, to: m.to, color: green, label: "")] }
         return (state.analysis?.lines ?? []).compactMap { l in
             guard let u = l.moves.first, let m = Move.fromUci(u) else { return nil }

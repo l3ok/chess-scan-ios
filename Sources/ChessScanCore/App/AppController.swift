@@ -533,6 +533,7 @@ public final class AppController: TrainHost {
         switch m {
         case .error(let msg)?: showMessage(msg)
         case .state(let s)?: applyServerState(s)
+        case .hintOk?: runOnlineHint()
         default: break
         }
     }
@@ -550,6 +551,8 @@ public final class AppController: TrainHost {
         o.receivedAtMs = elapsed(); o.moverUsedMs = max(0, st.serverNowMs - st.turnSinceMs)
         o.connected = true; o.opponentConnected = st.opponentConnected
         o.drawOfferedByYou = st.drawOfferedByWhite.map { $0 == st.white }; o.result = st.result
+        o.hintsHave = st.hintsHave; o.hintsOpponentHas = st.hintsOpponentHas; o.giftsLeft = st.giftsLeft
+        if st.moves.count != state.game.moves.count { o.hint = nil }
         update {
             $0.game = g; $0.selected = nil; $0.targets = []; $0.promotion = nil
             $0.result = st.result.map { onlineResultText($0, youWhite: st.white) }
@@ -562,11 +565,36 @@ public final class AppController: TrainHost {
         let s = state
         guard let o = s.online, o.active, s.position.whiteToMove == o.youWhite else { return }
         // Show the move at once; the server's reply replaces the board with the truth (and corrects it if the move was refused).
-        update { $0.game = $0.game.play(m); $0.selected = nil; $0.targets = []; $0.promotion = nil }
+        var o2 = o; o2.hint = nil
+        update { $0.game = $0.game.play(m); $0.selected = nil; $0.targets = []; $0.promotion = nil; $0.online = o2 }
         conn?.send(ServerProtocol.move(m.uci))
     }
 
     public func nowMs() -> Int { elapsed() }
+    /// Give the opponent one engine hint to use whenever they like (a few per game).
+    public func onlineGiftHint() { conn?.send(ServerProtocol.simple("gift")) }
+    /// Spend a hint the opponent gave you: the server checks it is your turn, then your own engine looks at the position.
+    public func onlineUseHint() { if state.online?.hintBusy != true { conn?.send(ServerProtocol.simple("usehint")) } }
+
+    private func runOnlineHint() {
+        let s = state
+        guard var o = s.online else { return }
+        let pos = s.position
+        o.hintBusy = true
+        update { $0.online = o }
+        trainSearch(pos.toFen(), 1, 1500) { [weak self] a in
+            guard let self = self else { return }
+            let m = a?.lines.first?.moves.first.flatMap { pos.parseUci($0) }
+            self.update { cur in
+                guard var on = cur.online else { return }
+                on.hintBusy = false
+                if cur.position == pos { on.hint = m }
+                cur.online = on
+            }
+            if m == nil { self.showMessage("The engine is not available, so the hint could not be shown") }
+        }
+    }
+
     public func onlineResign() { conn?.send(ServerProtocol.simple("resign")) }
     public func onlineOfferDraw() { conn?.send(ServerProtocol.simple("draw")) }
     public func onlineAcceptDraw() { conn?.send(ServerProtocol.simple("accept")) }

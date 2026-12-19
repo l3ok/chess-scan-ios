@@ -73,6 +73,13 @@ public struct OnlineUi {
     public var drawOfferedByYou: Bool? = nil
     public var result: GameResult? = nil
     public var link: String? = nil
+    /// Hints gifted by the opponent that you still hold, how many you gave that are unspent, how many more you may give.
+    public var hintsHave = 0
+    public var hintsOpponentHas = 0
+    public var giftsLeft = 0
+    /// The move your own engine suggested after you spent a hint; cleared when the position changes.
+    public var hint: Move? = nil
+    public var hintBusy = false
     public init(phase: OnlinePhase, code: String? = nil, clockKey: String = "none") { self.phase = phase; self.code = code; self.clockKey = clockKey }
 
     public var active: Bool { phase == .playing }
